@@ -1,0 +1,36 @@
+name: Windows build
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and run isolated installer tests
+        shell: pwsh
+        run: ./build.ps1 -TestInstaller
+      - name: Verify release checksums
+        shell: pwsh
+        run: ./tests/Verify-Release.ps1
+      - name: Keep review artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SmartPDFConverter-Windows
+          path: |
+            release/SmartPDFConverter_Setup.exe
+            release/SmartPDFConverter_Portable.exe
+            release/README.md
+            release/THIRD_PARTY_NOTICES.md
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
