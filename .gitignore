@@ -1,0 +1,9 @@
+/build/
+/release/
+/.vs/
+*.user
+*.pfx
+*.p12
+*.snk
+*.log
+*.tmp
